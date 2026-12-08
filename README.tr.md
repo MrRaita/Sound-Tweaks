@@ -33,8 +33,8 @@ Kamera, video kaydı, NFC ve ters şarj sesleri `system_server` ya da SystemUI d
 ## Gereksinimler
 
 - Android 9 (API 28) veya üzeri
-- Root (KernelSU, Magisk ya da APatch); ek bir modül gerekmez. Kulaklık uyarısı seçeneği için kök yöneticisinin `/data/adb/post-fs-data.d` dizinindeki betikleri çalıştırması gerekir (üçü de çalıştırır)
-- libxposed API 101'i destekleyen bir LSPosed çerçevesi (örneğin Vector)
+- Root (KernelSU, Magisk ya da APatch; Kulaklık uyarısı seçeneği için kök yöneticisinin `/data/adb/post-fs-data.d` dizinindeki betikleri çalıştırması gerekir
+- libxposed API 101'i destekleyen bir Xposed/LSPosed çerçevesi (örneğin Vector)
 
 Geliştirme ve test ortamı: Nothing Phone (4a), Nothing OS 4.1, Android 16, KernelSU, Vector 2.2.
 
@@ -57,16 +57,9 @@ Ses kütüphanesine göz atmak ve önizleme dinlemek root gerektirmez; bunlar he
 
 1. APK'yı deponun **Releases** sayfasından indirip kurun.
 2. Uygulamayı açın ve kök yöneticinizden Sound Tweaks'e süper kullanıcı yetkisi verin.
-3. Vector (LSPosed) yöneticisinden Sound Tweaks'i etkinleştirin ve **System Framework** ile **System UI**'yi kapsama ekleyin.
+3. Xposed yöneticisinden Sound Tweaks'i etkinleştirin ve **System Framework** ile **System UI**'yi kapsama ekleyin.
 4. Cihazı yeniden başlatın.
 5. Uygulamada **Ayarlar** sekmesindeki Vector kartı, hook'ların aktif olduğunu göstermelidir.
-
-## Kullanım
-
-- **Sesler:** Bir sese dokunduğunuzda sistem seslerinden seçme, kendi dosyanızı seçme, susturma ya da varsayılana dönme seçenekleri açılır. Dosyalar çözülüp WAV olarak depoya yazılır.
-- **Kütüphane:** Bulunan sistem sesleri filtrelenebilir, arama simgesiyle aranabilir ve dinlenebilir.
-- **Gelişmiş:** Sistem ses anahtarları, ses işleme (genel ve ses başına normalize), kilit seslerini zorla çalma ve kulaklık uyarısını kapatma.
-- **Ayarlar:** Durum kartları (Root ve Vector modülü), tema ve renkler, alt çubuk düzeni, araçlar (Sistem Arayüzünü yenileme, tanı raporu).
 
 ## Nasıl çalışır
 
@@ -89,8 +82,6 @@ libxposed API 101 ile yazılmıştır (`minApiVersion = targetApiVersion = 101`)
 | SystemUI | `ScreenshotSoundProviderImpl.getScreenshotSound` | Ekran görüntüsü sesini değiştirir |
 | SystemUI | `KeyguardViewMediator.playSounds`, `playTrustedSound` | Yalnızca "zorla çal" modunda kilit seslerini çalar |
 
-Vector kartındaki "Çerçeve" satırı Vector'ün kendi API sürümünü, "Modül API" satırı ise Sound Tweaks'in derlendiği API sürümünü (101) gösterir; ikisinin farklı olması normaldir. Her hook ayrı bir `try/catch` içindedir; hata durumunda stok davranış sürer.
-
 Kilit sesleri varsayılan olarak stok mekanizmayla çalar: sistem, `lock_sound`, `unlock_sound` ve `trusted_sound` ayarlarındaki yolu Sistem Arayüzü açılırken bir kez yükler. "Zorla çal" modu kapalıyken SystemUI'ye hook eklenmez.
 
 ### Kulaklık ses uyarısı
@@ -109,7 +100,7 @@ su -c "rm -rf /data/adb/soundtweaks /data/adb/post-fs-data.d/soundtweaks_hp_warn
 
 ### Ses işleme
 
-Dosyalar `MediaExtractor` ve `MediaCodec` ile çözülür ve 16 bit PCM WAV olarak yazılır. Normalize ölçütü, tüm dosyanın ortalama (RMS) seviyesidir (ffmpeg `volumedetect` "mean_volume" değeriyle aynı); hedefe ulaşmak için gereken kazanç tepeleri taşırıyorsa yumuşak limiter uygulanır.
+Dosyalar `MediaExtractor` ve `MediaCodec` ile çözülür ve 16 bit PCM WAV olarak yazılır. Normalize ölçütü, tüm dosyanın ortalama (RMS) seviyesidir; hedefe ulaşmak için gereken kazanç tepeleri taşırıyorsa yumuşak limiter uygulanır.
 
 ## Kaynak kullanımı
 
@@ -160,10 +151,7 @@ app/src/main/
 - Kulaklık uyarısı seçeneği, kök yöneticisinin `/data/adb/post-fs-data.d` betiklerini çalıştırmasına bağlıdır.
 - Sistem ses kütüphanesi, kökteki tüm bölümlerde `/<bölüm>/media/audio` dizinlerini arar; üreticiye özel ses dizinleri bu kalıbın dışındaysa listelenmez. Tanı raporundaki "sound directories" bölümü, cihazda nelerin bulunduğunu gösterir.
 - Hook noktaları AOSP sınıf adlarına dayanır; üreticiye özel arayüzlerde sınıf adları farklıysa ilgili hook çalışmaz ve durum kartında hata olarak görünür.
-> [!WARNING]
-> OneUI ve HyperOS gibi işletim sistemlerinde modülün ses dosyalarını bulmakta sorun yaşadığı veya dosyaları yalnızca kısmen tespit edebildiği doğrulanmıştır. Şu anda OneUI desteği üzerinde çalışıyorum ancak diğer işletim sistemleri için henüz bir destek çalışması planlanmamaktadır.
->
-> Bu sınırlamalar dışında modül, AOSP tabanlı işletim sistemlerinde sorunsuz çalışmaktadır.
+
 ## Lisans
 
 Sound Tweaks, [GNU Genel Kamu Lisansı sürüm 3](LICENSE) (GPL-3.0-or-later) ile lisanslanmıştır. Programı, Özgür Yazılım Vakfı'nın yayımladığı GPL'in 3. sürümünün ya da (isteğinize bağlı olarak) daha yeni bir sürümünün koşulları altında yeniden dağıtabilir ve değiştirebilirsiniz. Program yararlı olması umuduyla dağıtılır, ancak herhangi bir garanti vermez.
