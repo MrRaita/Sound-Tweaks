@@ -59,13 +59,6 @@ Browsing the sound library and playing previews do not need root; those read wor
 4. Reboot the device.
 5. The Vector card on the app's **Settings** tab should show that the hooks are active.
 
-## Usage
-
-- **Sounds:** Tapping a sound opens the options: choose from system sounds, choose your own file, mute, or reset to default. Files are decoded and written to the store as WAV.
-- **Library:** The system sounds that were found can be filtered, searched with the search icon, and played.
-- **Advanced:** System sound switches, audio processing (global and per-sound normalization), force-playing lock sounds, and turning off the headphone warning.
-- **Settings:** Status cards (Root and Vector module), theme and colors, bottom bar layout, tools (SystemUI refresh, diagnostic report).
-
 ## How it works
 
 ### Sound store
@@ -86,8 +79,6 @@ Written against libxposed API 101 (`minApiVersion = targetApiVersion = 101`). Th
 | `system_server` | `SoundEffectsHelper.getResourceFilePath` | Redirects keyboard and touch sound paths |
 | SystemUI | `ScreenshotSoundProviderImpl.getScreenshotSound` | Replaces the screenshot sound |
 | SystemUI | `KeyguardViewMediator.playSounds`, `playTrustedSound` | Plays lock sounds, only in "force play" mode |
-
-On the Vector card, the "Framework" row shows Vector's own API version and the "Module API" row shows the API Sound Tweaks was built against (101); it is normal for them to differ. Every hook sits in its own `try/catch`; on failure the stock behavior continues.
 
 Lock sounds play through the stock mechanism by default: the system loads the path in the `lock_sound`, `unlock_sound` and `trusted_sound` settings once when SystemUI starts. While "force play" mode is off, no hook is added to SystemUI.
 
@@ -158,10 +149,6 @@ app/src/main/
 - The headphone warning option depends on the root manager running the `/data/adb/post-fs-data.d` scripts.
 - The system sound library searches `/<partition>/media/audio` on every partition at the root; vendor-specific sound directories outside that pattern are not listed. The "sound directories" section of the diagnostic report shows what exists on a device.
 - The hook points rely on AOSP class names; on vendor skins where the class names differ, the related hook does not work and shows up as an error on the status card.
-> [!WARNING]
-> On operating systems such as OneUI and HyperOS, the module has been confirmed to have trouble locating sound files or detecting only some of them. I have started working on OneUI support, but I cannot make the same commitment for other operating systems.
->
-> Aside from these limitations, the module works flawlessly on AOSP-based operating systems.
 ## License
 
 Sound Tweaks is licensed under the [GNU General Public License version 3](LICENSE) (GPL-3.0-or-later). You can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY.
